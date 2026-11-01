@@ -43,12 +43,15 @@ class AppErrorView extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 16),
-            Text(
-              title,
-              textAlign: TextAlign.center,
-              style: textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w600,
-                color: colors.ink,
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                title,
+                textAlign: TextAlign.center,
+                style: textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: colors.ink,
+                ),
               ),
             ),
             const SizedBox(height: 8),
@@ -74,3 +77,4 @@ class AppErrorView extends StatelessWidget {
     );
   }
 }
+

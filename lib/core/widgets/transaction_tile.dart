@@ -118,27 +118,35 @@ class TransactionTile extends StatelessWidget {
                 ),
                 const SizedBox(width: 12),
                 // Trailing signed amount
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Text(
-                      signedAmount,
-                      style: AppTypography.tabularFigures(
-                        textTheme.bodyLarge!.copyWith(
-                          fontWeight: FontWeight.w700,
-                          color: amountColor,
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 120),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerRight,
+                        child: Text(
+                          signedAmount,
+                          style: AppTypography.tabularFigures(
+                            textTheme.bodyLarge!.copyWith(
+                              fontWeight: FontWeight.w700,
+                              color: amountColor,
+                            ),
+                          ),
                         ),
                       ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      typeLabel,
-                      style: textTheme.labelSmall?.copyWith(
-                        color: colors.inkMuted,
-                        fontSize: 11,
+                      const SizedBox(height: 2),
+                      Text(
+                        typeLabel,
+                        style: textTheme.labelSmall?.copyWith(
+                          color: colors.inkMuted,
+                          fontSize: 11,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
                 if (onEdit != null || onDelete != null) ...[
                   const SizedBox(width: 4),
@@ -188,3 +196,4 @@ class TransactionTile extends StatelessWidget {
     );
   }
 }
+

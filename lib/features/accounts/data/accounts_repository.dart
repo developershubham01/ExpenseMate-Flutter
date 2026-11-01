@@ -150,3 +150,4 @@ class AppAccountsRepository implements AccountsRepository {
     await _prefs.setString(_kAccountsKey, raw);
   }
 }
+

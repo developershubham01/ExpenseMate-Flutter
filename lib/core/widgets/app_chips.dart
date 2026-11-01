@@ -108,3 +108,4 @@ class FilterBarHeader extends StatelessWidget {
     );
   }
 }
+

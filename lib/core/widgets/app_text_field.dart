@@ -118,7 +118,7 @@ class _AppTextFieldState extends State<AppTextField> {
           textField: true,
           child: TextFormField(
             controller: widget.controller,
-            initialValue: widget.initialValue,
+            initialValue: widget.controller == null ? widget.initialValue : null,
             keyboardType: effectiveKeyboardType,
             textInputAction: widget.textInputAction,
             obscureText: _obscureText,
@@ -169,3 +169,4 @@ class _AppTextFieldState extends State<AppTextField> {
     );
   }
 }
+

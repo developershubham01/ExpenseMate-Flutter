@@ -12,6 +12,7 @@ import '../../../core/widgets/app_empty_state.dart';
 import '../../../core/widgets/app_error_view.dart';
 import '../../../core/widgets/app_loading_skeleton.dart';
 import '../../../core/widgets/budget_progress_bar.dart';
+import '../../../core/widgets/responsive_container.dart';
 import '../../../core/widgets/transaction_tile.dart';
 import '../../auth/presentation/auth_controller.dart';
 import '../../budgets/presentation/budgets_controller.dart';
@@ -139,14 +140,12 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           ref.invalidate(transactionsListProvider);
           ref.invalidate(budgetProgressListProvider);
         },
-        child: SingleChildScrollView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // 1. Balance Summary Card (Net cash position)
-              totalsAsync.when(
+        child: ResponsiveContainer(
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final isWide = constraints.maxWidth >= 640;
+
+              final balanceWidget = totalsAsync.when(
                 data: (totals) => _BalanceCard(
                   totals: totals,
                   currency: currency,
@@ -157,11 +156,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                   message: 'Failed to load balance summary',
                   onRetry: () => ref.refresh(financialTotalsProvider(bounds)),
                 ),
-              ),
-              const SizedBox(height: 16),
+              );
 
-              // 2. Income & Expense Mini Cards
-              totalsAsync.when(
+              final miniCardsWidget = totalsAsync.when(
                 data: (totals) => Row(
                   children: [
                     Expanded(
@@ -191,15 +188,11 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                   ],
                 ),
                 error: (error, stack) => const SizedBox.shrink(),
-              ),
-              const SizedBox(height: 24),
+              );
 
-              // 3. Spending Trends Chart
-              recentTxAsync.when(
+              final trendWidget = recentTxAsync.when(
                 data: (txList) {
-                  if (txList.isEmpty) {
-                    return const SizedBox.shrink();
-                  }
+                  if (txList.isEmpty) return const SizedBox.shrink();
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -218,10 +211,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                 },
                 loading: () => const AppLoadingSkeleton(height: 180),
                 error: (error, stack) => const SizedBox.shrink(),
-              ),
+              );
 
-              // 4. Budget Status & Alert
-              budgetProgressAsync.when(
+              final budgetWidget = budgetProgressAsync.when(
                 data: (budgets) {
                   if (budgets.isEmpty) return const SizedBox.shrink();
                   final first = budgets.first;
@@ -267,79 +259,139 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                 },
                 loading: () => const AppLoadingSkeleton(height: 90),
                 error: (error, stack) => const SizedBox.shrink(),
-              ),
+              );
 
-              // 5. Recent Transactions
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              final recentTxWidget = Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    'Recent Transactions',
-                    style: textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: colors.ink,
-                    ),
-                  ),
-                  GestureDetector(
-                    onTap: () => context.go('/transactions'),
-                    child: Text(
-                      'See all',
-                      style: textTheme.labelMedium?.copyWith(
-                        color: colors.accent,
-                        fontWeight: FontWeight.w600,
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        'Recent Transactions',
+                        style: textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: colors.ink,
+                        ),
                       ),
+                      GestureDetector(
+                        onTap: () => context.go('/transactions'),
+                        child: Text(
+                          'See all',
+                          style: textTheme.labelMedium?.copyWith(
+                            color: colors.accent,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  recentTxAsync.when(
+                    data: (txList) {
+                      if (txList.isEmpty) {
+                        return AppEmptyState(
+                          title: 'No transactions yet',
+                          message: 'Record your first expense or income to track your cash flow.',
+                          actionLabel: 'Add transaction',
+                          onAction: () => context.push('/transactions/add'),
+                        );
+                      }
+                      return AppCard(
+                        padding: EdgeInsets.zero,
+                        child: ListView.separated(
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          itemCount: txList.length,
+                          separatorBuilder: (context, _) => const Divider(height: 1),
+                          itemBuilder: (context, index) {
+                            final tx = txList[index];
+                            return TransactionTile(
+                              title: tx.description.isNotEmpty ? tx.description : (tx.merchant ?? 'Transaction'),
+                              categoryName: tx.categoryName ?? 'Other',
+                              categoryIconKey: tx.categoryIconKey,
+                              categoryColorHex: tx.categoryColorHex,
+                              amount: tx.amount,
+                              type: tx.type,
+                              occurredAt: tx.occurredAt,
+                              currency: tx.currency,
+                              accountName: tx.accountName,
+                              onTap: () => context.push('/transactions/${tx.id}'),
+                            );
+                          },
+                        ),
+                      );
+                    },
+                    loading: () => const SkeletonList(itemCount: 3, itemHeight: 68),
+                    error: (err, _) => AppErrorView(
+                      message: 'Failed to load recent transactions',
+                      onRetry: () => ref.invalidate(transactionsListProvider),
                     ),
                   ),
+                  const SizedBox(height: 32),
                 ],
-              ),
-              const SizedBox(height: 12),
-              recentTxAsync.when(
-                data: (txList) {
-                  if (txList.isEmpty) {
-                    return AppEmptyState(
-                      title: 'No transactions yet',
-                      message: 'Record your first expense or income to track your cash flow.',
-                      actionLabel: 'Add transaction',
-                      onAction: () => context.push('/transactions/add'),
-                    );
-                  }
-                  return AppCard(
-                    padding: EdgeInsets.zero,
-                    child: ListView.separated(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemCount: txList.length,
-                      separatorBuilder: (context, _) => const Divider(height: 1),
-                      itemBuilder: (context, index) {
-                        final tx = txList[index];
-                        return TransactionTile(
-                          title: tx.description.isNotEmpty ? tx.description : (tx.merchant ?? 'Transaction'),
-                          categoryName: tx.categoryName ?? 'Other',
-                          categoryIconKey: tx.categoryIconKey,
-                          categoryColorHex: tx.categoryColorHex,
-                          amount: tx.amount,
-                          type: tx.type,
-                          occurredAt: tx.occurredAt,
-                          currency: tx.currency,
-                          accountName: tx.accountName,
-                          onTap: () => context.push('/transactions/${tx.id}'),
-                        );
-                      },
-                    ),
-                  );
-                },
-                loading: () => const SkeletonList(itemCount: 3, itemHeight: 68),
-                error: (err, _) => AppErrorView(
-                  message: 'Failed to load recent transactions',
-                  onRetry: () => ref.invalidate(transactionsListProvider),
+              );
+
+              if (isWide) {
+                return SingleChildScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Left Column: Balances & Trends
+                      Expanded(
+                        flex: 1,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            balanceWidget,
+                            const SizedBox(height: 16),
+                            miniCardsWidget,
+                            const SizedBox(height: 24),
+                            trendWidget,
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 24),
+                      // Right Column: Budgets & Recent Transactions
+                      Expanded(
+                        flex: 1,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            budgetWidget,
+                            recentTxWidget,
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              }
+
+              // Mobile Layout (Compact Single Column)
+              return SingleChildScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    balanceWidget,
+                    const SizedBox(height: 16),
+                    miniCardsWidget,
+                    const SizedBox(height: 24),
+                    trendWidget,
+                    budgetWidget,
+                    recentTxWidget,
+                  ],
                 ),
-              ),
-              const SizedBox(height: 40),
-            ],
+              );
+            },
           ),
         ),
-      ),
-    );
+    ),
+  );
   }
 }
 
@@ -395,13 +447,17 @@ class _BalanceCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
-          Text(
-            balanceFormatted,
-            style: AppTypography.tabularFigures(
-              textTheme.displayLarge!.copyWith(
-                fontWeight: FontWeight.w700,
-                color: colors.ink,
-                letterSpacing: -0.5,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              balanceFormatted,
+              style: AppTypography.tabularFigures(
+                textTheme.displayLarge!.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: colors.ink,
+                  letterSpacing: -0.5,
+                ),
               ),
             ),
           ),
@@ -467,17 +523,19 @@ class _IncomeExpenseMiniCard extends StatelessWidget {
                   style: textTheme.labelSmall?.copyWith(color: colors.inkMuted),
                 ),
                 const SizedBox(height: 2),
-                Text(
-                  formatted,
-                  style: AppTypography.tabularFigures(
-                    textTheme.titleMedium!.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: colors.ink,
-                      fontSize: 16,
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    formatted,
+                    style: AppTypography.tabularFigures(
+                      textTheme.titleMedium!.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: colors.ink,
+                        fontSize: 16,
+                      ),
                     ),
                   ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                 ),
               ],
             ),
@@ -520,16 +578,25 @@ class _SpendingTrendChart extends StatelessWidget {
       spots.add(FlSpot(i.toDouble(), dailyExpenses[days[i]]!));
     }
 
+    if (spots.length == 1) {
+      spots.insert(0, FlSpot(-1, 0));
+    }
+
+    final maxY = spots.map((s) => s.y).reduce((a, b) => a > b ? a : b);
+    final topLimit = maxY <= 0 ? 100.0 : maxY * 1.25;
+
     return AppCard(
       padding: const EdgeInsets.fromLTRB(16, 20, 16, 12),
       child: SizedBox(
         height: 160,
         child: LineChart(
           LineChartData(
+            minY: 0,
+            maxY: topLimit,
             gridData: FlGridData(
               show: true,
               drawVerticalLine: false,
-              horizontalInterval: 50,
+              horizontalInterval: topLimit / 4 > 0 ? topLimit / 4 : 25,
               getDrawingHorizontalLine: (value) => FlLine(
                 color: colors.border.withValues(alpha: 0.5),
                 strokeWidth: 1,

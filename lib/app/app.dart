@@ -22,3 +22,4 @@ class ExpenseMateApp extends ConsumerWidget {
     );
   }
 }
+

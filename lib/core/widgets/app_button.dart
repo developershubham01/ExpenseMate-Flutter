@@ -54,11 +54,19 @@ class AppButton extends StatelessWidget {
         children: [
           icon!,
           const SizedBox(width: 8),
-          Text(label),
+          Flexible(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(label),
+            ),
+          ),
         ],
       );
     } else {
-      child = Text(label);
+      child = FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(label),
+      );
     }
 
     final buttonStyle = _buildStyle(colors, textTheme);
@@ -203,3 +211,4 @@ class AppIconButton extends StatelessWidget {
     );
   }
 }
+

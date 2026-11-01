@@ -10,6 +10,7 @@ import '../../../core/widgets/app_snackbar.dart';
 import '../../../core/widgets/app_text_field.dart';
 import '../../../core/widgets/app_top_bar.dart';
 import '../../../core/widgets/category_avatar.dart';
+import '../../../core/widgets/responsive_container.dart';
 import '../domain/category_item.dart';
 import 'categories_controller.dart';
 
@@ -89,29 +90,31 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> with Single
           const SizedBox(width: 8),
         ],
       ),
-      body: Column(
-        children: [
-          TabBar(
-            controller: _tabController,
-            labelColor: colors.accent,
-            unselectedLabelColor: colors.inkMuted,
-            indicatorColor: colors.accent,
-            indicatorWeight: 2.5,
-            tabs: const [
-              Tab(text: 'Expenses'),
-              Tab(text: 'Income'),
-            ],
-          ),
-          Expanded(
-            child: TabBarView(
+      body: ResponsiveContainer(
+        child: Column(
+          children: [
+            TabBar(
               controller: _tabController,
-              children: [
-                _buildCategoryList(expenseCategories),
-                _buildCategoryList(incomeCategories),
+              labelColor: colors.accent,
+              unselectedLabelColor: colors.inkMuted,
+              indicatorColor: colors.accent,
+              indicatorWeight: 2.5,
+              tabs: const [
+                Tab(text: 'Expenses'),
+                Tab(text: 'Income'),
               ],
             ),
-          ),
-        ],
+            Expanded(
+              child: TabBarView(
+                controller: _tabController,
+                children: [
+                  _buildCategoryList(expenseCategories),
+                  _buildCategoryList(incomeCategories),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

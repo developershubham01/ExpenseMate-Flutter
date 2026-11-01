@@ -13,6 +13,8 @@ import '../../../core/widgets/app_loading_skeleton.dart';
 import '../../../core/widgets/app_snackbar.dart';
 import '../../../core/widgets/app_text_field.dart';
 import '../../../core/widgets/app_top_bar.dart';
+import '../../../core/widgets/responsive_container.dart';
+import '../../auth/presentation/auth_controller.dart';
 import '../domain/savings_goal_item.dart';
 import 'goals_controller.dart';
 
@@ -28,6 +30,7 @@ class _GoalsScreenState extends ConsumerState<GoalsScreen> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
+      constraints: const BoxConstraints(maxWidth: 640),
       backgroundColor: context.appColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
@@ -87,10 +90,11 @@ class _GoalsScreenState extends ConsumerState<GoalsScreen> {
         color: colors.accent,
         backgroundColor: colors.surface,
         onRefresh: () async => ref.refresh(goalsListProvider),
-        child: SingleChildScrollView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-          child: Column(
+        child: ResponsiveContainer(
+          child: SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+            child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
@@ -178,15 +182,22 @@ class _GoalsScreenState extends ConsumerState<GoalsScreen> {
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Text(
-                                  '${MoneyFormatter.format(goal.currentAmount, currency: goal.currency)} of ${MoneyFormatter.format(goal.targetAmount, currency: goal.currency)}',
-                                  style: AppTypography.tabularFigures(
-                                    textTheme.bodyMedium!.copyWith(
-                                      fontWeight: FontWeight.w600,
-                                      color: colors.ink,
+                                Flexible(
+                                  child: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    alignment: Alignment.centerLeft,
+                                    child: Text(
+                                      '${MoneyFormatter.format(goal.currentAmount, currency: goal.currency)} of ${MoneyFormatter.format(goal.targetAmount, currency: goal.currency)}',
+                                      style: AppTypography.tabularFigures(
+                                        textTheme.bodyMedium!.copyWith(
+                                          fontWeight: FontWeight.w600,
+                                          color: colors.ink,
+                                        ),
+                                      ),
                                     ),
                                   ),
                                 ),
+                                const SizedBox(width: 8),
                                 Text(
                                   '${goal.progressPercentage}%',
                                   style: AppTypography.tabularFigures(
@@ -240,7 +251,8 @@ class _GoalsScreenState extends ConsumerState<GoalsScreen> {
           ),
         ),
       ),
-    );
+    ),
+  );
   }
 }
 
@@ -288,11 +300,14 @@ class _AddGoalSheetState extends ConsumerState<_AddGoalSheet> {
     setState(() => _isLoading = true);
 
     try {
+      final user = ref.read(authControllerProvider).value;
+      final currency = user?.preferredCurrency ?? 'USD';
+
       await ref.read(goalsControllerProvider.notifier).createGoal(
             name: _nameController.text.trim(),
             targetAmount: amount,
             targetDate: _targetDate,
-            currency: 'USD',
+            currency: currency,
           );
       if (mounted) {
         Navigator.of(context).pop();
@@ -317,7 +332,8 @@ class _AddGoalSheetState extends ConsumerState<_AddGoalSheet> {
         top: 16,
         bottom: MediaQuery.of(context).viewInsets.bottom + 24,
       ),
-      child: Form(
+      child: SingleChildScrollView(
+        child: Form(
         key: _formKey,
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -376,6 +392,7 @@ class _AddGoalSheetState extends ConsumerState<_AddGoalSheet> {
             ),
           ],
         ),
+      ),
       ),
     );
   }
@@ -439,29 +456,31 @@ class _ContributeDialogState extends ConsumerState<_ContributeDialog> {
         side: BorderSide(color: colors.border),
       ),
       title: Text('Add Contribution', style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
-      content: Form(
-        key: _formKey,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              'Add funds to "${widget.goal.name}". Remaining: ${MoneyFormatter.format(widget.goal.remainingAmount, currency: widget.goal.currency)}',
-              style: textTheme.bodyMedium?.copyWith(color: colors.inkMuted),
-            ),
-            const SizedBox(height: 16),
-            AppTextField(
-              label: 'Contribution Amount',
-              hint: '50.00',
-              controller: _amountController,
-              isAmount: true,
-              validator: (val) {
-                final amt = MoneyFormatter.parseAmount(val ?? '');
-                if (amt == null || amt <= 0) return 'Enter amount > 0';
-                return null;
-              },
-            ),
-          ],
+      content: SingleChildScrollView(
+        child: Form(
+          key: _formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                'Add funds to "${widget.goal.name}". Remaining: ${MoneyFormatter.format(widget.goal.remainingAmount, currency: widget.goal.currency)}',
+                style: textTheme.bodyMedium?.copyWith(color: colors.inkMuted),
+              ),
+              const SizedBox(height: 16),
+              AppTextField(
+                label: 'Contribution Amount',
+                hint: '50.00',
+                controller: _amountController,
+                isAmount: true,
+                validator: (val) {
+                  final amt = MoneyFormatter.parseAmount(val ?? '');
+                  if (amt == null || amt <= 0) return 'Enter amount > 0';
+                  return null;
+                },
+              ),
+            ],
+          ),
         ),
       ),
       actionsPadding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
@@ -489,3 +508,4 @@ class _ContributeDialogState extends ConsumerState<_ContributeDialog> {
     );
   }
 }
+

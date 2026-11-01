@@ -294,3 +294,4 @@ class AppCategoriesRepository implements CategoriesRepository {
     await _prefs.setString(_kCustomCategoriesKey, raw);
   }
 }
+

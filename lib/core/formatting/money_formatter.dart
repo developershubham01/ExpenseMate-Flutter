@@ -56,3 +56,4 @@ class MoneyFormatter {
     return double.parse(val.toStringAsFixed(2));
   }
 }
+

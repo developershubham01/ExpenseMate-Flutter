@@ -237,3 +237,4 @@ class AppAuthRepository implements AuthRepository {
     await signOut();
   }
 }
+

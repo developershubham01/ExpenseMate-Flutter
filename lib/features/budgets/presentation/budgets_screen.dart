@@ -12,6 +12,8 @@ import '../../../core/widgets/app_snackbar.dart';
 import '../../../core/widgets/app_text_field.dart';
 import '../../../core/widgets/budget_progress_bar.dart';
 import '../../../core/widgets/category_avatar.dart';
+import '../../../core/widgets/responsive_container.dart';
+import '../../auth/presentation/auth_controller.dart';
 import '../../categories/domain/category_item.dart';
 import '../../categories/presentation/categories_controller.dart';
 import '../domain/budget_item.dart';
@@ -29,6 +31,7 @@ class _BudgetsScreenState extends ConsumerState<BudgetsScreen> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
+      constraints: const BoxConstraints(maxWidth: 640),
       backgroundColor: context.appColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
@@ -91,8 +94,9 @@ class _BudgetsScreenState extends ConsumerState<BudgetsScreen> {
         color: colors.accent,
         backgroundColor: colors.surface,
         onRefresh: () async => ref.refresh(budgetProgressListProvider),
-        child: SingleChildScrollView(
-          physics: const AlwaysScrollableScrollPhysics(),
+        child: ResponsiveContainer(
+          child: SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -276,7 +280,8 @@ class _BudgetsScreenState extends ConsumerState<BudgetsScreen> {
           ),
         ),
       ),
-    );
+    ),
+  );
   }
 }
 
@@ -332,10 +337,13 @@ class _AddBudgetSheetState extends ConsumerState<_AddBudgetSheet> {
       final periodStart = DateTime(now.year, now.month, 1);
       final periodEnd = DateTime(now.year, now.month + 1, 0, 23, 59, 59);
 
+      final user = ref.read(authControllerProvider).value;
+      final currency = user?.preferredCurrency ?? 'USD';
+
       await ref.read(budgetsControllerProvider.notifier).setBudget(
             categoryId: _isOverall ? null : _selectedCategory?.id,
             amount: amount,
-            currency: 'USD',
+            currency: currency,
             periodStart: periodStart,
             periodEnd: periodEnd,
             categoryName: _isOverall ? 'Overall' : _selectedCategory?.name,
@@ -360,6 +368,9 @@ class _AddBudgetSheetState extends ConsumerState<_AddBudgetSheet> {
     final textTheme = Theme.of(context).textTheme;
     final categoriesAsync = ref.watch(categoriesListProvider('expense'));
 
+    final user = ref.watch(authControllerProvider).value;
+    final currency = user?.preferredCurrency ?? 'USD';
+
     return Padding(
       padding: EdgeInsets.only(
         left: 20,
@@ -367,7 +378,8 @@ class _AddBudgetSheetState extends ConsumerState<_AddBudgetSheet> {
         top: 16,
         bottom: MediaQuery.of(context).viewInsets.bottom + 24,
       ),
-      child: Form(
+      child: SingleChildScrollView(
+        child: Form(
         key: _formKey,
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -460,7 +472,7 @@ class _AddBudgetSheetState extends ConsumerState<_AddBudgetSheet> {
                 child: Center(
                   widthFactor: 1,
                   child: Text(
-                    MoneyFormatter.getCurrencySymbol('USD'),
+                    MoneyFormatter.getCurrencySymbol(currency),
                     style: TextStyle(fontWeight: FontWeight.w700, color: colors.ink, fontSize: 18),
                   ),
                 ),
@@ -480,6 +492,7 @@ class _AddBudgetSheetState extends ConsumerState<_AddBudgetSheet> {
             ),
           ],
         ),
+      ),
       ),
     );
   }

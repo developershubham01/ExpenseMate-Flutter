@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/app_button.dart';
+import '../../../core/widgets/responsive_container.dart';
 import 'auth_controller.dart';
 
 class OnboardingScreen extends ConsumerStatefulWidget {
@@ -76,9 +77,11 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         ],
       ),
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-          child: Column(
+        child: ResponsiveContainer(
+          maxWidth: 520,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+            child: Column(
             children: [
               Expanded(
                 child: PageView.builder(
@@ -174,7 +177,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           ),
         ),
       ),
-    );
+    ),
+  );
   }
 }
 
@@ -189,3 +193,4 @@ class _OnboardingPageData {
   final String title;
   final String description;
 }
+

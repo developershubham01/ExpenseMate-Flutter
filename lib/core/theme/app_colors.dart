@@ -134,3 +134,4 @@ extension AppColorsContext on BuildContext {
           ? AppColors.dark
           : AppColors.light);
 }
+

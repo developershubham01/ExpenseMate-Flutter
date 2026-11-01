@@ -13,6 +13,7 @@ import '../../../core/widgets/app_snackbar.dart';
 import '../../../core/widgets/app_text_field.dart';
 import '../../../core/widgets/app_top_bar.dart';
 import '../../../core/widgets/category_avatar.dart';
+import '../../../core/widgets/responsive_container.dart';
 import '../../accounts/domain/account_item.dart';
 import '../../accounts/presentation/accounts_controller.dart';
 import '../../auth/presentation/auth_controller.dart';
@@ -46,6 +47,16 @@ class _AddEditTransactionScreenState extends ConsumerState<AddEditTransactionScr
   TransactionItem? _existingTransaction;
 
   bool get _isEditing => widget.transactionId != null;
+
+  @override
+  void initState() {
+    super.initState();
+    if (_isEditing) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _loadExistingIfEditing();
+      });
+    }
+  }
 
   @override
   void dispose() {
@@ -126,6 +137,17 @@ class _AddEditTransactionScreenState extends ConsumerState<AddEditTransactionScr
       return;
     }
 
+    if (_type == 'transfer') {
+      if (_targetAccount == null) {
+        AppSnackBar.showError(context, message: 'Please select a destination account.');
+        return;
+      }
+      if (_targetAccount!.id == _selectedAccount!.id) {
+        AppSnackBar.showError(context, message: 'Source and destination accounts must be different.');
+        return;
+      }
+    }
+
     setState(() => _isLoading = true);
 
     try {
@@ -137,7 +159,9 @@ class _AddEditTransactionScreenState extends ConsumerState<AddEditTransactionScr
         final updated = _existingTransaction!.copyWith(
           type: _type,
           amount: amount,
-          description: _descriptionController.text.trim(),
+          description: _type == 'transfer'
+              ? 'Transfer to ${_targetAccount!.name}${_descriptionController.text.trim().isNotEmpty ? ": ${_descriptionController.text.trim()}" : ""}'
+              : _descriptionController.text.trim(),
           merchant: _merchantController.text.trim().isNotEmpty
               ? _merchantController.text.trim()
               : null,
@@ -159,7 +183,9 @@ class _AddEditTransactionScreenState extends ConsumerState<AddEditTransactionScr
           type: _type,
           amount: amount,
           currency: currency,
-          description: _descriptionController.text.trim(),
+          description: _type == 'transfer'
+              ? 'Transfer to ${_targetAccount!.name}${_descriptionController.text.trim().isNotEmpty ? ": ${_descriptionController.text.trim()}" : ""}'
+              : _descriptionController.text.trim(),
           merchant: _merchantController.text.trim().isNotEmpty
               ? _merchantController.text.trim()
               : null,
@@ -220,10 +246,11 @@ class _AddEditTransactionScreenState extends ConsumerState<AddEditTransactionScr
 
   @override
   Widget build(BuildContext context) {
-    _loadExistingIfEditing();
-
     final colors = context.appColors;
     final textTheme = Theme.of(context).textTheme;
+
+    final user = ref.watch(authControllerProvider).value;
+    final currency = user?.preferredCurrency ?? 'USD';
 
     final categoriesAsync = ref.watch(categoriesListProvider(_type));
     final accountsAsync = ref.watch(accountsListProvider);
@@ -279,9 +306,10 @@ class _AddEditTransactionScreenState extends ConsumerState<AddEditTransactionScr
         ],
       ),
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-          child: Form(
+        child: ResponsiveContainer(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+            child: Form(
             key: _formKey,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -346,7 +374,7 @@ class _AddEditTransactionScreenState extends ConsumerState<AddEditTransactionScr
                     child: Center(
                       widthFactor: 1,
                       child: Text(
-                        MoneyFormatter.getCurrencySymbol('USD'),
+                        MoneyFormatter.getCurrencySymbol(currency),
                         style: TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.w700,
@@ -553,7 +581,8 @@ class _AddEditTransactionScreenState extends ConsumerState<AddEditTransactionScr
           ),
         ),
       ),
-    );
+    ),
+  );
   }
 
   void _showCategoryPicker(List<CategoryItem> categories) {

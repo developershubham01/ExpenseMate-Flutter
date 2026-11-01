@@ -46,6 +46,8 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
         children: [
           Text(
             title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.w600,
               color: colors.ink,
@@ -53,6 +55,8 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
           ),
           Text(
             subtitle!,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: textTheme.labelSmall?.copyWith(
               color: colors.inkMuted,
             ),
@@ -62,6 +66,8 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
     } else {
       titleWidget = Text(
         title,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
         style: textTheme.titleMedium?.copyWith(
           fontWeight: FontWeight.w600,
           color: colors.ink,
@@ -85,3 +91,4 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
     );
   }
 }
+

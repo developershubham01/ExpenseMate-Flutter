@@ -46,3 +46,4 @@ class DateFormatter {
     return '${_shortDate.format(start.toLocal())} – ${_shortDate.format(end.toLocal())}';
   }
 }
+

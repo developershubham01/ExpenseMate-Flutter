@@ -12,6 +12,7 @@ import '../../../core/widgets/app_error_view.dart';
 import '../../../core/widgets/app_loading_skeleton.dart';
 import '../../../core/widgets/app_snackbar.dart';
 import '../../../core/widgets/category_avatar.dart';
+import '../../../core/widgets/responsive_container.dart';
 import '../../auth/presentation/auth_controller.dart';
 import '../../transactions/domain/transaction_item.dart';
 import '../../transactions/presentation/transactions_controller.dart';
@@ -128,24 +129,29 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
           ref.invalidate(financialTotalsProvider);
           ref.invalidate(transactionsListProvider);
         },
-        child: SingleChildScrollView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-          child: Column(
+        child: ResponsiveContainer(
+          child: SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+            child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Period header
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    DateFormatter.formatMonthYear(_selectedPeriod),
-                    style: textTheme.headlineMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: colors.ink,
-                      fontSize: 22,
+                  Expanded(
+                    child: Text(
+                      DateFormatter.formatMonthYear(_selectedPeriod),
+                      style: textTheme.headlineMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: colors.ink,
+                        fontSize: 22,
+                      ),
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
+                  const SizedBox(width: 8),
                   transactionsAsync.when(
                     data: (txList) => AppButton(
                       label: 'Export CSV',
@@ -361,12 +367,20 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                                       ],
                                     ),
                                   ),
-                                  Text(
-                                    MoneyFormatter.format(cat.total, currency: currency),
-                                    style: AppTypography.tabularFigures(
-                                      textTheme.bodyLarge!.copyWith(
-                                        fontWeight: FontWeight.w700,
-                                        color: colors.ink,
+                                  const SizedBox(width: 8),
+                                  ConstrainedBox(
+                                    constraints: const BoxConstraints(maxWidth: 110),
+                                    child: FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      alignment: Alignment.centerRight,
+                                      child: Text(
+                                        MoneyFormatter.format(cat.total, currency: currency),
+                                        style: AppTypography.tabularFigures(
+                                          textTheme.bodyLarge!.copyWith(
+                                            fontWeight: FontWeight.w700,
+                                            color: colors.ink,
+                                          ),
+                                        ),
                                       ),
                                     ),
                                   ),
@@ -390,7 +404,8 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
           ),
         ),
       ),
-    );
+    ),
+  );
   }
 }
 
@@ -418,23 +433,32 @@ class _SummaryCol extends StatelessWidget {
         ? '$percentage%'
         : MoneyFormatter.format(amount ?? 0.0, currency: currency);
 
-    return Column(
-      children: [
-        Text(
-          label,
-          style: textTheme.labelSmall?.copyWith(color: colors.inkMuted),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          displayVal,
-          style: AppTypography.tabularFigures(
-            textTheme.bodyLarge!.copyWith(
-              fontWeight: FontWeight.w700,
-              color: color,
+    return Expanded(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              label,
+              style: textTheme.labelSmall?.copyWith(color: colors.inkMuted),
             ),
           ),
-        ),
-      ],
+          const SizedBox(height: 4),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              displayVal,
+              style: AppTypography.tabularFigures(
+                textTheme.bodyLarge!.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: color,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

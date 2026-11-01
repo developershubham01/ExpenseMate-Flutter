@@ -83,12 +83,18 @@ class BudgetProgressBar extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            Text(
-              '$spentFormatted / $limitFormatted',
-              style: AppTypography.tabularFigures(
-                textTheme.bodyMedium!.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: colors.ink,
+            Flexible(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerRight,
+                child: Text(
+                  '$spentFormatted / $limitFormatted',
+                  style: AppTypography.tabularFigures(
+                    textTheme.bodyMedium!.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: colors.ink,
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -115,13 +121,18 @@ class BudgetProgressBar extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              statusText,
-              style: textTheme.labelSmall?.copyWith(
-                color: isExceeded ? colors.negative : colors.inkMuted,
-                fontWeight: isExceeded ? FontWeight.w600 : FontWeight.w500,
+            Expanded(
+              child: Text(
+                statusText,
+                style: textTheme.labelSmall?.copyWith(
+                  color: isExceeded ? colors.negative : colors.inkMuted,
+                  fontWeight: isExceeded ? FontWeight.w600 : FontWeight.w500,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
             ),
+            const SizedBox(width: 8),
             Text(
               '$percentage%',
               style: AppTypography.tabularFigures(
@@ -137,3 +148,4 @@ class BudgetProgressBar extends StatelessWidget {
     );
   }
 }
+

@@ -78,7 +78,10 @@ class BudgetItem {
       amount: (map['amount'] as num?)?.toDouble() ?? 0.0,
       currency: map['currency'] as String? ?? 'USD',
       periodStart: DateTime.parse(map['period_start'] as String),
-      periodEnd: DateTime.parse(map['period_end'] as String),
+      periodEnd: () {
+        final parsed = DateTime.parse(map['period_end'] as String);
+        return DateTime(parsed.year, parsed.month, parsed.day, 23, 59, 59, 999);
+      }(),
       createdAt: map['created_at'] != null ? DateTime.tryParse(map['created_at'] as String) : null,
       categoryName: map['category_name'] as String?,
       categoryIconKey: map['category_icon_key'] as String?,
@@ -106,3 +109,4 @@ class BudgetProgressData {
   final bool isExceeded;
   final bool isApproaching;
 }
+

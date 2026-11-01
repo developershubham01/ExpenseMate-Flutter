@@ -9,6 +9,7 @@ import '../../../core/widgets/app_chips.dart';
 import '../../../core/widgets/app_empty_state.dart';
 import '../../../core/widgets/app_error_view.dart';
 import '../../../core/widgets/app_loading_skeleton.dart';
+import '../../../core/widgets/responsive_container.dart';
 import '../../../core/widgets/transaction_tile.dart';
 import '../../categories/presentation/categories_controller.dart';
 import '../domain/transaction_item.dart';
@@ -84,8 +85,9 @@ class _TransactionsListScreenState extends ConsumerState<TransactionsListScreen>
           const SizedBox(width: 8),
         ],
       ),
-      body: Column(
-        children: [
+      body: ResponsiveContainer(
+        child: Column(
+          children: [
           // Search & Filter header
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
@@ -270,6 +272,7 @@ class _TransactionsListScreenState extends ConsumerState<TransactionsListScreen>
           ),
         ],
       ),
-    );
+    ),
+  );
   }
 }

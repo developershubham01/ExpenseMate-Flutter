@@ -8,6 +8,7 @@ import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/app_snackbar.dart';
 import '../../../core/widgets/app_top_bar.dart';
+import '../../../core/widgets/responsive_container.dart';
 import '../../auth/presentation/auth_controller.dart';
 
 class SettingsScreen extends ConsumerWidget {
@@ -72,11 +73,12 @@ class SettingsScreen extends ConsumerWidget {
         title: 'Settings',
         showBackButton: true,
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+      body: ResponsiveContainer(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
             // User Profile Card
             AppCard(
               child: Row(
@@ -241,7 +243,8 @@ class SettingsScreen extends ConsumerWidget {
           ],
         ),
       ),
-    );
+    ),
+  );
   }
 
   void _showCurrencyPicker(BuildContext context, WidgetRef ref, String currentCurrency) {

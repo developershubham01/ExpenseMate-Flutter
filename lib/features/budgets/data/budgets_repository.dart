@@ -189,3 +189,4 @@ class AppBudgetsRepository implements BudgetsRepository {
     await _prefs.setString(_kBudgetsKey, raw);
   }
 }
+

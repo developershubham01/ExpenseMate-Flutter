@@ -143,3 +143,4 @@ class AppSavingsGoalsRepository implements SavingsGoalsRepository {
     await _prefs.setString(_kGoalsKey, raw);
   }
 }
+

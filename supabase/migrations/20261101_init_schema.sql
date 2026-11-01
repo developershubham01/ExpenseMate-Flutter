@@ -201,3 +201,4 @@ INSERT INTO public.categories (name, transaction_type, icon_key, color_key, is_d
 ('Interest', 'income', 'savings', '#FFA726', true, NULL),
 ('Other', 'income', 'account_balance_wallet', '#78909C', true, NULL)
 ON CONFLICT DO NOTHING;
+

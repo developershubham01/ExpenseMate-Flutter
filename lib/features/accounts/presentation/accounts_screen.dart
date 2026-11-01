@@ -12,6 +12,7 @@ import '../../../core/widgets/app_loading_skeleton.dart';
 import '../../../core/widgets/app_snackbar.dart';
 import '../../../core/widgets/app_text_field.dart';
 import '../../../core/widgets/app_top_bar.dart';
+import '../../../core/widgets/responsive_container.dart';
 import '../../auth/presentation/auth_controller.dart';
 import '../../transactions/domain/transaction_item.dart';
 import '../../transactions/presentation/transactions_controller.dart';
@@ -75,10 +76,11 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
         color: colors.accent,
         backgroundColor: colors.surface,
         onRefresh: () async => ref.refresh(accountsListProvider),
-        child: SingleChildScrollView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-          child: Column(
+        child: ResponsiveContainer(
+          child: SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+            child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
@@ -164,12 +166,19 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
                                 ],
                               ),
                             ),
-                            Text(
-                              MoneyFormatter.format(acc.openingBalance, currency: acc.currency),
-                              style: AppTypography.tabularFigures(
-                                textTheme.titleMedium!.copyWith(
-                                  fontWeight: FontWeight.w700,
-                                  color: colors.ink,
+                            ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 120),
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: Alignment.centerRight,
+                                child: Text(
+                                  MoneyFormatter.format(acc.openingBalance, currency: acc.currency),
+                                  style: AppTypography.tabularFigures(
+                                    textTheme.titleMedium!.copyWith(
+                                      fontWeight: FontWeight.w700,
+                                      color: colors.ink,
+                                    ),
+                                  ),
                                 ),
                               ),
                             ),
@@ -190,7 +199,8 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
           ),
         ),
       ),
-    );
+    ),
+  );
   }
 }
 
@@ -222,11 +232,14 @@ class _AddAccountDialogState extends ConsumerState<_AddAccountDialog> {
     final balance = MoneyFormatter.parseAmount(_balanceController.text) ?? 0.0;
 
     try {
+      final user = ref.read(authControllerProvider).value;
+      final currency = user?.preferredCurrency ?? 'USD';
+
       await ref.read(accountsControllerProvider.notifier).createAccount(
             name: _nameController.text.trim(),
             type: _type,
             openingBalance: balance,
-            currency: 'USD',
+            currency: currency,
           );
       if (mounted) {
         Navigator.of(context).pop();
@@ -251,39 +264,41 @@ class _AddAccountDialogState extends ConsumerState<_AddAccountDialog> {
         side: BorderSide(color: colors.border),
       ),
       title: Text('New Account', style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
-      content: Form(
-        key: _formKey,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            AppTextField(
-              label: 'Account Name',
-              hint: 'e.g. Chase Checking, Daily Wallet',
-              controller: _nameController,
-              validator: (val) => val == null || val.trim().isEmpty ? 'Name is required' : null,
-            ),
-            const SizedBox(height: 16),
-            DropdownButtonFormField<String>(
-              initialValue: _type,
-              decoration: const InputDecoration(labelText: 'Type'),
-              items: const [
-                DropdownMenuItem(value: 'bank', child: Text('Bank Account')),
-                DropdownMenuItem(value: 'cash', child: Text('Cash')),
-                DropdownMenuItem(value: 'upi', child: Text('UPI / Digital Wallet')),
-                DropdownMenuItem(value: 'card', child: Text('Debit/Credit Card')),
-                DropdownMenuItem(value: 'other', child: Text('Other')),
-              ],
-              onChanged: (val) => setState(() => _type = val ?? 'bank'),
-            ),
-            const SizedBox(height: 16),
-            AppTextField(
-              label: 'Opening Balance',
-              hint: '0.00',
-              controller: _balanceController,
-              isAmount: true,
-            ),
-          ],
+      content: SingleChildScrollView(
+        child: Form(
+          key: _formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              AppTextField(
+                label: 'Account Name',
+                hint: 'e.g. Chase Checking, Daily Wallet',
+                controller: _nameController,
+                validator: (val) => val == null || val.trim().isEmpty ? 'Name is required' : null,
+              ),
+              const SizedBox(height: 16),
+              DropdownButtonFormField<String>(
+                initialValue: _type,
+                decoration: const InputDecoration(labelText: 'Type'),
+                items: const [
+                  DropdownMenuItem(value: 'bank', child: Text('Bank Account')),
+                  DropdownMenuItem(value: 'cash', child: Text('Cash')),
+                  DropdownMenuItem(value: 'upi', child: Text('UPI / Digital Wallet')),
+                  DropdownMenuItem(value: 'card', child: Text('Debit/Credit Card')),
+                  DropdownMenuItem(value: 'other', child: Text('Other')),
+                ],
+                onChanged: (val) => setState(() => _type = val ?? 'bank'),
+              ),
+              const SizedBox(height: 16),
+              AppTextField(
+                label: 'Opening Balance',
+                hint: '0.00',
+                controller: _balanceController,
+                isAmount: true,
+              ),
+            ],
+          ),
         ),
       ),
       actionsPadding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
@@ -404,52 +419,54 @@ class _TransferDialogState extends ConsumerState<_TransferDialog> {
         side: BorderSide(color: colors.border),
       ),
       title: Text('Transfer Funds', style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
-      content: Form(
-        key: _formKey,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            DropdownButtonFormField<AccountItem>(
-              initialValue: _fromAccount,
-              decoration: const InputDecoration(labelText: 'From Account'),
-              items: widget.accounts
-                  .map((a) => DropdownMenuItem(value: a, child: Text(a.name)))
-                  .toList(),
-              onChanged: (val) {
-                if (val != null) setState(() => _fromAccount = val);
-              },
-            ),
-            const SizedBox(height: 16),
-            DropdownButtonFormField<AccountItem>(
-              initialValue: _toAccount,
-              decoration: const InputDecoration(labelText: 'To Account'),
-              items: widget.accounts
-                  .map((a) => DropdownMenuItem(value: a, child: Text(a.name)))
-                  .toList(),
-              onChanged: (val) {
-                if (val != null) setState(() => _toAccount = val);
-              },
-            ),
-            const SizedBox(height: 16),
-            AppTextField(
-              label: 'Transfer Amount',
-              hint: '0.00',
-              controller: _amountController,
-              isAmount: true,
-              validator: (val) {
-                final amt = MoneyFormatter.parseAmount(val ?? '');
-                if (amt == null || amt <= 0) return 'Enter amount > 0';
-                return null;
-              },
-            ),
-            const SizedBox(height: 16),
-            AppTextField(
-              label: 'Note (Optional)',
-              hint: 'e.g. ATM withdrawal, bill reimbursement',
-              controller: _noteController,
-            ),
-          ],
+      content: SingleChildScrollView(
+        child: Form(
+          key: _formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              DropdownButtonFormField<AccountItem>(
+                initialValue: _fromAccount,
+                decoration: const InputDecoration(labelText: 'From Account'),
+                items: widget.accounts
+                    .map((a) => DropdownMenuItem(value: a, child: Text(a.name)))
+                    .toList(),
+                onChanged: (val) {
+                  if (val != null) setState(() => _fromAccount = val);
+                },
+              ),
+              const SizedBox(height: 16),
+              DropdownButtonFormField<AccountItem>(
+                initialValue: _toAccount,
+                decoration: const InputDecoration(labelText: 'To Account'),
+                items: widget.accounts
+                    .map((a) => DropdownMenuItem(value: a, child: Text(a.name)))
+                    .toList(),
+                onChanged: (val) {
+                  if (val != null) setState(() => _toAccount = val);
+                },
+              ),
+              const SizedBox(height: 16),
+              AppTextField(
+                label: 'Transfer Amount',
+                hint: '0.00',
+                controller: _amountController,
+                isAmount: true,
+                validator: (val) {
+                  final amt = MoneyFormatter.parseAmount(val ?? '');
+                  if (amt == null || amt <= 0) return 'Enter amount > 0';
+                  return null;
+                },
+              ),
+              const SizedBox(height: 16),
+              AppTextField(
+                label: 'Note (Optional)',
+                hint: 'e.g. ATM withdrawal, bill reimbursement',
+                controller: _noteController,
+              ),
+            ],
+          ),
         ),
       ),
       actionsPadding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
