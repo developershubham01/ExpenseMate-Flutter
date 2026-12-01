@@ -4,6 +4,24 @@ A lightweight, privacy-first personal finance and expense tracker built with **F
 
 ---
 
+## Screenshots
+
+### Mobile (Light & Dark Themes)
+
+| Home Dashboard | Activity & Filters | Monthly Budgets |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/dashboard_light.png" width="240" alt="Home Dashboard" /> | <img src="docs/screenshots/transactions_light.png" width="240" alt="Activity & Filters" /> | <img src="docs/screenshots/budgets_light.png" width="240" alt="Monthly Budgets" /> |
+
+| Analytics & Reports (Light) | Analytics & Reports (Dark) |
+| :---: | :---: |
+| <img src="docs/screenshots/reports_light.png" width="240" alt="Analytics & Reports Light" /> | <img src="docs/screenshots/reports_dark.png" width="240" alt="Analytics & Reports Dark" /> |
+
+### Tablet & Desktop Responsive Layout (`NavigationRail`)
+
+<img src="docs/screenshots/tablet_reports.png" width="760" alt="Tablet Responsive Layout" />
+
+---
+
 ## Key Features
 
 - **Onboarding & Authentication**
